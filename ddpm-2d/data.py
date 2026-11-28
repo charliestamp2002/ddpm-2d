@@ -1,5 +1,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
+import torch
+from torch.utils.data import DataLoader
 
 from config import CONFIG
 
@@ -21,7 +23,7 @@ def _make_2d_data(x):
 
 def fit_standardiser(x):
     "standardises x of shape (rows,cols)"
-    "return mean and std of shape in out "
+    "return mean and std of shape in 'out' "
     "array of shape (2, cols)"
 
     rows, cols = x.shape
@@ -37,9 +39,9 @@ def fit_standardiser(x):
 
     return out
 
-def standardise(x: np.ndarray):
+def standardise(x: np.ndarray, stats: np.ndarray):
     "Computes (x-mean)/std"
-    stats = fit_standardiser(x)
+
     means = stats[:,0].reshape(1, -1) #one row, however many columns are needed (what -1 is for)
     stds = stats[:,1].reshape(1, -1)
 
@@ -55,6 +57,48 @@ def unstandardise(x: np.ndarray, stats: np.ndarray):
     x_unstandardised = x * stds + means
 
     return x_unstandardised
+
+def build_datasets(cfg):
+    if cfg["data"]["dataset"] == "swiss_roll":
+        train_data, train_t =  mk_swiss_roll(
+                    n_samples = cfg["data"]["n_train"],
+                    noise = cfg["data"]["data_noise"],
+                    random_state = cfg["data"]["train_seed"]
+                    )
+       
+        test_data, test_t = mk_swiss_roll(
+                    n_samples = cfg["data"]["n_test"],
+                    noise = cfg["data"]["data_noise"],
+                    random_state = cfg["data"]["test_seed"]
+                    )
+
+        train_data = _make_2d_data(train_data)
+        test_data =  _make_2d_data(test_data)
+
+        train_stats = fit_standardiser(train_data)
+
+        train_data = standardise(train_data, train_stats)
+        test_data = standardise(test_data, train_stats)
+
+        train_data = torch.tensor(train_data, dtype = torch.float32)
+        test_data = torch.tensor(test_data, dtype = torch.float32)
+        
+        return train_data, test_data
+    
+def make_loader(tensor, batch_size):
+    dataloader = DataLoader(tensor, 
+                        batch_size=batch_size, 
+                        shuffle=True)
+    return dataloader
+    
+
+    
+
+
+
+
+
+
 
 # TESTS
 
@@ -110,7 +154,9 @@ def _test_standardise():
         [4, 40]
     ])
 
-    X_standardised = standardise(X)
+    stats = fit_standardiser(X)
+    X_standardised = standardise(X, stats)
+    
 
     expected = np.array([
         [-1.34164079, -1.34164079],
@@ -156,7 +202,9 @@ if __name__ == "__main__":
     rand_state = 42
     test_noise = 0.1
 
-    TEST = True
+    TEST = False
+    SEPARATE_FUNCS = False
+    BUILD_FUNC = True
 
     if TEST:
          _test_mk_swiss_roll(n_samples, test_noise, rand_state)
@@ -167,15 +215,26 @@ if __name__ == "__main__":
         pass
 
 
+    if SEPARATE_FUNCS: 
+        X, t = mk_swiss_roll(n_samples = n_samples,
+                            noise = test_noise,
+                            random_state = rand_state)
+        
+        X_2d = _make_2d_data(X)
+        stats = fit_standardiser(X_2d)
+        X_2d_standardised = standardise(X_2d)
+        X_2d_reconstructed = unstandardise(X_2d_standardised, stats)
 
-    X, t = mk_swiss_roll(n_samples = n_samples,
-                        noise = test_noise,
-                        random_state = rand_state)
-    
-    X_2d = _make_2d_data(X)
-    stats = fit_standardiser(X_2d)
-    X_2d_standardised = standardise(X_2d)
-    X_2d_reconstructed = unstandardise(X_2d_standardised, stats)
+    if BUILD_FUNC: 
+        train_data, test_data = build_datasets(CONFIG)
+        train_loader = make_loader(train_data, CONFIG["data"]["train_batch_size"])
+        for i in train_loader:
+            print(i)
+
+
+
+
+
 
     
 
