@@ -7,9 +7,18 @@ CONFIG = {
       "train_seed": 0,
       "test_seed": 1,
       "train_batch_size": 512
+    },
 
-
-
+    "schedule": {
+        "T": 1000,
+        "beta_start":1e-4,
+        "beta_end": 0.02,
+        "schedule": "linear"
     }
+
+
+
+
+    
 
 }
