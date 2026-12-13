@@ -13,7 +13,7 @@ CONFIG = {
         "T": 1000,
         "beta_start":1e-4,
         "beta_end": 0.02,
-        "schedule": "linear"
+        "type": "linear"
     }
 
 

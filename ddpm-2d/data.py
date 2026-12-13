@@ -4,13 +4,13 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 from torch.utils.data import DataLoader
+from sklearn.datasets import make_swiss_roll
 
 from config import CONFIG
 
 
 def mk_swiss_roll(n_samples = 1000, noise = 0.1, random_state = None):
     "Generates a 3d swiss roll dataset"
-    from sklearn.datasets import make_swiss_roll
     X, t = make_swiss_roll(n_samples=n_samples, noise=noise, random_state=random_state)
     return X, t
 
