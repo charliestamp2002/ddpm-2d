@@ -1,8 +1,8 @@
 CONFIG = {
     "data": {
       "dataset": "swiss_roll",
-      "n_train": 10000,
-      "n_test": 2000,
+      "n_train": 1000,
+      "n_test": 200,
       "data_noise": 0.1,
       "train_seed": 0,
       "test_seed": 1,
